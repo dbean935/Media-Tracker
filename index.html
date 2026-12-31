@@ -6,158 +6,270 @@
   <title>2027 Media Tracker</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <meta name="theme-color" content="#0f0f11">
+  <meta name="theme-color" content="#0f172a">
   <style>
     :root {
-      --bg: #0f0f11;
-      --card: #18181b;
-      --border: #27272a;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
-      --accent: #ffffff;
-      --accent-text: #000000;
-      --ok: #22c55e;
-      --err: #ef4444;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --red: #ef4444;
+      --amber: #f59e0b;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); max-width: 480px; margin-inline: auto; min-height: 100vh; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 14px 14px 80px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap { max-width: 460px; margin: 0 auto; }
 
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 4px 2px; }
-    header h1 { font-size: 18px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
-    header span { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+    .banner {
+      background: linear-gradient(135deg, #0f766e, #1e293b);
+      border: 1px solid #2dd4bf55;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .banner-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    .banner-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ccfbf1;
+      margin-top: 4px;
+      letter-spacing: 0.5px;
+    }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
 
-    .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; }
-    .mode-tabs button { padding: 10px; border: none; border-radius: 7px; background: transparent; color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.15s; }
-    .mode-tabs button.active { background: var(--accent); color: var(--accent-text); }
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .mode-tabs button {
+      flex: 1;
+      padding: 11px 6px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-tabs button.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
 
-    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .cat-btn { padding: 14px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.15s; }
-    .cat-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .cat-btn {
+      padding: 12px 4px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
 
-    label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 12px 0 6px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
     label:first-child { margin-top: 0; }
-    input[type="text"], input[type="number"], select {
-      width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
-      background: var(--bg); color: var(--text); font-size: 16px; outline: none;
-    }
-    input:focus, select:focus { border-color: var(--accent); }
 
-    .check-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
-    .check-row span { font-size: 14px; font-weight: 600; }
-    .check-row input { width: 20px; height: 20px; accent-color: #ffffff; }
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px #14b8a633;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .check-row span { font-size: 15px; font-weight: 600; }
+    .check-row input { width: 20px; height: 20px; accent-color: var(--accent); }
 
     .submit-btn {
-      width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 10px;
-      background: var(--accent); color: var(--accent-text); font-size: 15px; font-weight: 700; cursor: pointer;
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
     }
-    .submit-btn:disabled { opacity: 0.4; }
+    .submit-btn:disabled { opacity: 0.45; }
 
-    #status { margin-top: 12px; font-size: 13px; font-weight: 600; text-align: center; min-height: 18px; }
-    #status.ok { color: var(--ok); }
-    #status.err { color: var(--err); }
+    #status {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      min-height: 18px;
+    }
+    #status.ok { color: #2dd4bf; }
+    #status.err { color: var(--red); }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Media Tracker</h1>
-    <span>2027</span>
-  </header>
-
-  <div class="card">
-    <div class="mode-tabs">
-      <button id="tab-log" class="active" onclick="setMode('log')">Log Completed</button>
-      <button id="tab-backlog" onclick="setMode('backlog')">Add to Backlog</button>
+  <div class="wrap">
+    <div class="banner">
+      <h1 class="banner-title">Media Tracker</h1>
+      <div class="banner-sub">2027 Log &amp; Backlog</div>
     </div>
 
-    <div class="cat-grid">
-      <button class="cat-btn" data-type="book" onclick="selectType('book')">Book</button>
-      <button class="cat-btn" data-type="movie" onclick="selectType('movie')">Movie</button>
-      <button class="cat-btn" data-type="game" onclick="selectType('game')">Game</button>
-      <button class="cat-btn" data-type="tv" onclick="selectType('tv')">TV</button>
-    </div>
-  </div>
+    <div class="card">
+      <div class="mode-tabs">
+        <button id="tab-log" class="active" onclick="setMode('log')">Log Completed</button>
+        <button id="tab-backlog" onclick="setMode('backlog')">Add to Backlog</button>
+      </div>
 
-  <div id="form-card" class="card hidden">
-    <label id="title-label">Title</label>
-    <input type="text" id="title" autocomplete="off">
-
-    <!-- LOG FIELDS -->
-    <div id="log-book" class="extra hidden">
-      <label>Author</label>
-      <input type="text" id="book-author" autocomplete="off">
-      <label>Category</label>
-      <select id="book-category">
-        <option value="">-- Select --</option>
-        <option>Fiction</option>
-        <option>Non Fiction</option>
-        <option>Memoir</option>
-        <option>Biography</option>
-        <option>Self Help</option>
-      </select>
-      <div class="check-row" onclick="document.getElementById('book-audio').click()">
-        <span>Audiobook</span>
-        <input type="checkbox" id="book-audio" onclick="event.stopPropagation()">
+      <div class="cat-grid">
+        <button class="cat-btn" data-type="book" onclick="selectType('book')">Book</button>
+        <button class="cat-btn" data-type="movie" onclick="selectType('movie')">Movie</button>
+        <button class="cat-btn" data-type="game" onclick="selectType('game')">Game</button>
+        <button class="cat-btn" data-type="tv" onclick="selectType('tv')">TV</button>
       </div>
     </div>
 
-    <div id="log-movie" class="extra hidden">
-      <label>Context (e.g. Bike, CCFF, Theatre)</label>
-      <input type="text" id="movie-context" autocomplete="off">
-    </div>
+    <div id="form-card" class="card hidden">
+      <label id="title-label">Title</label>
+      <input type="text" id="title" autocomplete="off">
 
-    <div id="log-game" class="extra hidden">
-      <label>Hours</label>
-      <input type="number" id="game-hours" step="0.5" min="0">
-    </div>
+      <!-- LOG FIELDS -->
+      <div id="log-book" class="extra hidden">
+        <label>Author</label>
+        <input type="text" id="book-author" autocomplete="off">
+        <label>Category</label>
+        <select id="book-category">
+          <option value="">-- Select --</option>
+          <option>Fiction</option>
+          <option>Non Fiction</option>
+          <option>Memoir</option>
+          <option>Biography</option>
+          <option>Self Help</option>
+        </select>
+        <div class="check-row" onclick="document.getElementById('book-audio').click()">
+          <span>Audiobook</span>
+          <input type="checkbox" id="book-audio" onclick="event.stopPropagation()">
+        </div>
+      </div>
 
-    <div id="log-tv" class="extra hidden">
-      <label>Season</label>
-      <input type="text" id="tv-season" placeholder="e.g. 1 or S2" autocomplete="off">
-    </div>
+      <div id="log-movie" class="extra hidden">
+        <label>Context (e.g. Bike, CCFF, Theatre)</label>
+        <input type="text" id="movie-context" autocomplete="off">
+      </div>
 
-    <!-- BACKLOG FIELDS -->
-    <div id="bl-book" class="extra hidden">
-      <label>Backlog Column</label>
-      <select id="bl-book-col">
-        <option value="7">Recommends / On Deck (Col G)</option>
-        <option value="8">FITNESS/SPORT (Col H)</option>
-        <option value="9">BIOGRAPHY (Col I)</option>
-        <option value="10">FICTION Standalone (Col J)</option>
-        <option value="11">FICTION - Series (Col K)</option>
-        <option value="12">OTHER NON FICTION (Col L)</option>
-      </select>
-    </div>
+      <div id="log-game" class="extra hidden">
+        <label>Hours</label>
+        <input type="number" id="game-hours" step="0.5" min="0">
+      </div>
 
-    <div id="bl-movie" class="extra hidden">
-      <label>Notes / Source (Optional)</label>
-      <input type="text" id="bl-movie-note" placeholder="e.g. plex, stephen, ccff">
-    </div>
+      <div id="log-tv" class="extra hidden">
+        <label>Season</label>
+        <input type="text" id="tv-season" placeholder="e.g. 1 or S2" autocomplete="off">
+      </div>
 
-    <div id="bl-game" class="extra hidden">
-      <label>Platform List</label>
-      <select id="bl-game-col">
-        <option value="5">PS5 Play List (Col E)</option>
-        <option value="6">STEAM DECK (Col F)</option>
-      </select>
-    </div>
+      <!-- BACKLOG FIELDS -->
+      <div id="bl-book" class="extra hidden">
+        <label>Backlog Column</label>
+        <select id="bl-book-col">
+          <option value="7">Recommends / On Deck (Col G)</option>
+          <option value="8">FITNESS/SPORT (Col H)</option>
+          <option value="9">BIOGRAPHY (Col I)</option>
+          <option value="10">FICTION Standalone (Col J)</option>
+          <option value="11">FICTION - Series (Col K)</option>
+          <option value="12">OTHER NON FICTION (Col L)</option>
+        </select>
+      </div>
 
-    <div id="bl-tv" class="extra hidden">
-      <label>List</label>
-      <select id="bl-tv-col">
-        <option value="6">To Watch (Col F)</option>
-        <option value="5">Goal List (Col E)</option>
-      </select>
-    </div>
+      <div id="bl-movie" class="extra hidden">
+        <label>Notes / Source (Optional)</label>
+        <input type="text" id="bl-movie-note" placeholder="e.g. plex, stephen, ccff">
+      </div>
 
-    <button id="submit-btn" class="submit-btn" onclick="submitEntry()">Log Completed</button>
-    <div id="status"></div>
+      <div id="bl-game" class="extra hidden">
+        <label>Platform List</label>
+        <select id="bl-game-col">
+          <option value="5">PS5 Play List (Col E)</option>
+          <option value="6">STEAM DECK (Col F)</option>
+        </select>
+      </div>
+
+      <div id="bl-tv" class="extra hidden">
+        <label>List</label>
+        <select id="bl-tv-col">
+          <option value="6">To Watch (Col F)</option>
+          <option value="5">Goal List (Col E)</option>
+        </select>
+      </div>
+
+      <button id="submit-btn" class="submit-btn" onclick="submitEntry()">Log Completed</button>
+      <div id="status"></div>
+    </div>
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbz3EPUGl5gbX8KNbrnGz0BLOPOGyS5vLX-5qAeOl_uUSxZvpdu6EtGjyCybYzgWUrPN/exec';
+    const API_URL = 'YOUR_APPS_SCRIPT_EXEC_URL';
     let mode = 'log';
     let selectedType = null;
 
