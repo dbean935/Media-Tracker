@@ -115,7 +115,8 @@
 
     input[type="text"],
     input[type="number"],
-    select {
+    select,
+    textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -123,9 +124,15 @@
       color: var(--text);
       border: 1px solid var(--border);
       font-size: 15px;
+      font-family: inherit;
       outline: none;
     }
-    input:focus, select:focus {
+    textarea {
+      resize: vertical;
+      min-height: 112px;
+      line-height: 1.45;
+    }
+    input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px #14b8a633;
     }
@@ -156,7 +163,7 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .submit-btn:disabled { opacity: 0.45; }
+    .submit-btn:disabled { opacity: 0.45; cursor: default; }
 
     #status {
       margin-top: 10px;
@@ -166,8 +173,152 @@
       min-height: 18px;
     }
     #status.ok { color: #2dd4bf; }
+    #status.warn { color: var(--amber); }
     #status.err { color: var(--red); }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
+
+    /* Optional Rate & Review Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      z-index: 100;
+    }
+    @media (min-width: 520px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid #475569;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent);
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 2px 0 0;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .modal-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    .star-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0 6px;
+    }
+    .star-label-row label { margin: 0; }
+    .star-readout {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .clear-rating-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .star-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .star-btn {
+      height: 48px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #475569;
+      font-size: 26px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.1s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .star-btn:active { transform: scale(0.94); }
+    .star-btn.filled {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .modal-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .modal-actions .submit-btn { margin-top: 0; }
+    .skip-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .skip-btn:disabled { opacity: 0.45; cursor: default; }
   </style>
 </head>
 <body>
@@ -229,16 +380,16 @@
         <input type="text" id="tv-season" placeholder="e.g. 1 or S2" autocomplete="off">
       </div>
 
-      <!-- BACKLOG FIELDS -->
+      <!-- BACKLOG FIELDS (shifted +1 for new Stars column after Completed) -->
       <div id="bl-book" class="extra hidden">
         <label>Backlog Column</label>
         <select id="bl-book-col">
-          <option value="7">Recommends / On Deck (Col G)</option>
-          <option value="8">FITNESS/SPORT (Col H)</option>
-          <option value="9">BIOGRAPHY (Col I)</option>
-          <option value="10">FICTION Standalone (Col J)</option>
-          <option value="11">FICTION - Series (Col K)</option>
-          <option value="12">OTHER NON FICTION (Col L)</option>
+          <option value="8">Recommends / On Deck (Col H)</option>
+          <option value="9">FITNESS/SPORT (Col I)</option>
+          <option value="10">BIOGRAPHY (Col J)</option>
+          <option value="11">FICTION Standalone (Col K)</option>
+          <option value="12">FICTION - Series (Col L)</option>
+          <option value="13">OTHER NON FICTION (Col M)</option>
         </select>
       </div>
 
@@ -250,28 +401,82 @@
       <div id="bl-game" class="extra hidden">
         <label>Platform List</label>
         <select id="bl-game-col">
-          <option value="5">PS5 Play List (Col E)</option>
-          <option value="6">STEAM DECK (Col F)</option>
+          <option value="6">PS5 Play List (Col F)</option>
+          <option value="7">STEAM DECK (Col G)</option>
         </select>
       </div>
 
       <div id="bl-tv" class="extra hidden">
         <label>List</label>
         <select id="bl-tv-col">
-          <option value="6">To Watch (Col F)</option>
-          <option value="5">Goal List (Col E)</option>
+          <option value="7">To Watch (Col G)</option>
+          <option value="6">Goal List (Col F)</option>
         </select>
       </div>
 
-      <button id="submit-btn" class="submit-btn" onclick="submitEntry()">Log Completed</button>
+      <button id="submit-btn" class="submit-btn" onclick="handlePrimaryAction()">Log Completed</button>
       <div id="status"></div>
     </div>
   </div>
 
+  <!-- Optional Rate & Review Modal -->
+  <div id="review-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div id="modal-eyebrow" class="modal-eyebrow">Optional Review</div>
+          <h2 id="modal-title" class="modal-title"></h2>
+          <div id="modal-sub" class="modal-sub"></div>
+        </div>
+        <button id="modal-close-btn" class="modal-close" type="button" aria-label="Cancel and return to form" onclick="closeReviewModal()">×</button>
+      </div>
+
+      <div class="star-label-row">
+        <label>Star Rating (Optional)</label>
+        <div id="star-readout" class="star-readout hidden">
+          <span id="star-readout-text"></span>
+          <button type="button" class="clear-rating-btn" onclick="setRating(0)">Clear</button>
+        </div>
+      </div>
+
+      <div class="star-row" role="radiogroup" aria-label="Star rating out of 5">
+        <button type="button" class="star-btn" data-star="1" aria-label="1 star" onclick="toggleStar(1)">★</button>
+        <button type="button" class="star-btn" data-star="2" aria-label="2 stars" onclick="toggleStar(2)">★</button>
+        <button type="button" class="star-btn" data-star="3" aria-label="3 stars" onclick="toggleStar(3)">★</button>
+        <button type="button" class="star-btn" data-star="4" aria-label="4 stars" onclick="toggleStar(4)">★</button>
+        <button type="button" class="star-btn" data-star="5" aria-label="5 stars" onclick="toggleStar(5)">★</button>
+      </div>
+
+      <label for="review-text">Thoughts / Review / Recap (Optional)</label>
+      <textarea id="review-text" placeholder="Any thoughts, takeaways, or quick recap..."></textarea>
+
+      <div class="modal-note">
+        Stars save to your Media Tracker Sheet &amp; your 2027 Ramblings Doc (Media Reviews tab). You can save stars only, text only, both, or skip.
+      </div>
+
+      <div class="modal-actions">
+        <button id="save-review-btn" class="submit-btn" type="button" onclick="confirmLog(true)" disabled>Save Log + Review</button>
+        <button id="skip-review-btn" class="skip-btn" type="button" onclick="confirmLog(false)">Skip — Log to Sheet Only</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const API_URL = 'YOUR_APPS_SCRIPT_EXEC_URL';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbz3EPUGl5gbX8KNbrnGz0BLOPOGyS5vLX-5qAeOl_uUSxZvpdu6EtGjyCybYzgWUrPN/exec';
+    const RAMBLINGS_API_URL = 'https://script.google.com/macros/s/AKfycbzqd1JKAalY_KdNXcmFxoKFRJOA8vEfotoSRwnl-YUHVpmYIEGwhAyK9triL9R5F2XL/exec';
+
+    const TYPE_LABELS = {
+      book: 'Book',
+      movie: 'Movie',
+      game: 'Game',
+      tv: 'TV'
+    };
+
     let mode = 'log';
     let selectedType = null;
+    let pendingPayload = null;
+    let selectedRating = 0;
+    let isSaving = false;
 
     function setMode(m) {
       mode = m;
@@ -303,13 +508,12 @@
       el.className = cls;
     }
 
-    async function submitEntry() {
+    function collectPayload() {
       const title = document.getElementById('title').value.trim();
-      if (!title) return setStatus('Enter a title first.', 'err');
-
-      const btn = document.getElementById('submit-btn');
-      btn.disabled = true;
-      setStatus('Saving...');
+      if (!title) {
+        setStatus('Enter a title first.', 'err');
+        return null;
+      }
 
       const payload = { mode, type: selectedType, title };
       if (mode === 'log') {
@@ -331,6 +535,113 @@
         if (selectedType === 'tv') payload.targetCol = document.getElementById('bl-tv-col').value;
       }
 
+      return payload;
+    }
+
+    function buildMetaSummary(payload) {
+      const parts = [];
+      if (payload.type === 'book') {
+        if (payload.author) parts.push(payload.author);
+        if (payload.category) parts.push(payload.category);
+        if (payload.audiobook) parts.push('Audiobook');
+      } else if (payload.type === 'movie') {
+        if (payload.context) parts.push(payload.context);
+      } else if (payload.type === 'game') {
+        if (payload.hours) parts.push(payload.hours + ' hrs');
+      } else if (payload.type === 'tv') {
+        if (payload.season) {
+          parts.push(/^s/i.test(payload.season) ? payload.season : 'Season ' + payload.season);
+        }
+      }
+      return parts.join(' · ');
+    }
+
+    function formatPrettyDate(d) {
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function handlePrimaryAction() {
+      if (isSaving) return;
+      const payload = collectPayload();
+      if (!payload) return;
+
+      if (mode === 'backlog') {
+        submitBacklog(payload);
+        return;
+      }
+
+      pendingPayload = payload;
+      openReviewModal(payload);
+    }
+
+    function openReviewModal(payload) {
+      selectedRating = 0;
+      document.getElementById('review-text').value = '';
+      document.getElementById('modal-eyebrow').textContent = (TYPE_LABELS[payload.type] || 'Media') + ' · Optional Review';
+      document.getElementById('modal-title').textContent = payload.title;
+      const meta = buildMetaSummary(payload);
+      document.getElementById('modal-sub').textContent = meta || 'Logging to your 2027 Media Tracker';
+      updateStarUI();
+      updateReviewButtons();
+      document.getElementById('review-modal').classList.remove('hidden');
+    }
+
+    function closeReviewModal() {
+      if (isSaving) return;
+      document.getElementById('review-modal').classList.add('hidden');
+      pendingPayload = null;
+    }
+
+    function toggleStar(n) {
+      setRating(selectedRating === n ? 0 : n);
+    }
+
+    function setRating(n) {
+      selectedRating = n;
+      updateStarUI();
+      updateReviewButtons();
+    }
+
+    function updateStarUI() {
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        const val = Number(btn.dataset.star);
+        btn.classList.toggle('filled', val <= selectedRating);
+        btn.setAttribute('aria-pressed', val <= selectedRating ? 'true' : 'false');
+      });
+      const readout = document.getElementById('star-readout');
+      if (selectedRating > 0) {
+        document.getElementById('star-readout-text').textContent = selectedRating + ' / 5';
+        readout.classList.remove('hidden');
+      } else {
+        readout.classList.add('hidden');
+      }
+    }
+
+    function updateReviewButtons() {
+      const reviewText = document.getElementById('review-text').value.trim();
+      const hasInput = selectedRating > 0 || reviewText.length > 0;
+      const saveBtn = document.getElementById('save-review-btn');
+      saveBtn.disabled = isSaving || !hasInput;
+      document.getElementById('skip-review-btn').disabled = isSaving;
+      document.getElementById('modal-close-btn').disabled = isSaving;
+
+      if (selectedRating > 0 && reviewText.length > 0) {
+        saveBtn.textContent = 'Save Log + Review';
+      } else if (selectedRating > 0) {
+        saveBtn.textContent = 'Save Log + ' + selectedRating + '★ Rating';
+      } else if (reviewText.length > 0) {
+        saveBtn.textContent = 'Save Log + Notes';
+      } else {
+        saveBtn.textContent = 'Save Log + Review';
+      }
+    }
+
+    async function submitBacklog(payload) {
+      const btn = document.getElementById('submit-btn');
+      isSaving = true;
+      btn.disabled = true;
+      setStatus('Saving...');
+
       try {
         await fetch(API_URL, {
           method: 'POST',
@@ -338,12 +649,100 @@
           headers: { 'Content-Type': 'text/plain' },
           body: JSON.stringify(payload)
         });
-        setStatus(`Saved "${title}"`, 'ok');
+        setStatus(`Added "${payload.title}" to backlog`, 'ok');
         clearForm();
       } catch (err) {
         setStatus('Error: ' + err.message, 'err');
       } finally {
+        isSaving = false;
         btn.disabled = false;
+      }
+    }
+
+    async function confirmLog(includeReview) {
+      if (isSaving || !pendingPayload) return;
+
+      const payload = { ...pendingPayload };
+      const reviewText = includeReview ? document.getElementById('review-text').value.trim() : '';
+      const rating = includeReview && selectedRating > 0 ? selectedRating : null;
+
+      if (rating) {
+        payload.rating = rating;
+      }
+
+      const saveBtn = document.getElementById('save-review-btn');
+      const skipBtn = document.getElementById('skip-review-btn');
+      const mainBtn = document.getElementById('submit-btn');
+
+      isSaving = true;
+      mainBtn.disabled = true;
+      updateReviewButtons();
+      if (includeReview) {
+        saveBtn.textContent = 'Saving...';
+      } else {
+        skipBtn.textContent = 'Logging...';
+      }
+      setStatus('Saving...');
+
+      let sheetOk = false;
+      let docOk = false;
+      let docError = '';
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(payload)
+        });
+        sheetOk = true;
+      } catch (err) {
+        setStatus('Sheet error: ' + err.message, 'err');
+      }
+
+      const shouldSendToDoc = includeReview && (rating !== null || reviewText.length > 0);
+      if (sheetOk && shouldSendToDoc) {
+        try {
+          const docPayload = {
+            action: 'mediaReview',
+            type: payload.type,
+            title: payload.title,
+            rating: rating,
+            review: reviewText,
+            meta: buildMetaSummary(payload),
+            dateStr: formatPrettyDate(new Date())
+          };
+          const res = await fetch(RAMBLINGS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(docPayload)
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            docOk = true;
+          } else {
+            docError = (data && data.error) || 'Unknown Doc error';
+          }
+        } catch (err) {
+          docError = err.message || 'Network error';
+        }
+      }
+
+      isSaving = false;
+      mainBtn.disabled = false;
+      skipBtn.textContent = 'Skip — Log to Sheet Only';
+      document.getElementById('review-modal').classList.add('hidden');
+      pendingPayload = null;
+
+      if (sheetOk) {
+        clearForm();
+        if (!shouldSendToDoc) {
+          setStatus(`Saved "${payload.title}" to Sheet`, 'ok');
+        } else if (docOk) {
+          setStatus(`Saved "${payload.title}" to Sheet + Media Reviews`, 'ok');
+        } else {
+          setStatus(`Saved to Sheet, but Doc review failed: ${docError}`, 'warn');
+        }
       }
     }
 
@@ -352,6 +751,16 @@
         .forEach(id => document.getElementById(id).value = '');
       document.getElementById('book-audio').checked = false;
     }
+
+    document.getElementById('review-text').addEventListener('input', updateReviewButtons);
+    document.getElementById('review-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'review-modal') closeReviewModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('review-modal').classList.contains('hidden')) {
+        closeReviewModal();
+      }
+    });
   </script>
 </body>
 </html>
